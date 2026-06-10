@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Truth Tracker — Live Newsroom</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Merriweather:wght@700&family=Paytone+One&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { kblue: '#0055FF', kred: '#FF2244', kgreen: '#00CC44', kyellow: '#FFCC00', kdark: '#111827', kpink: '#FF44CC', paper: '#FDFBF7' },
+          fontFamily: { kids: ['"Fredoka"', 'sans-serif'], news: ['"Merriweather"', 'serif'], show: ['"Paytone One"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body>
+
+  <div class="bg-rays"></div>
+
+
+  <div id="image-zoom-modal"
+    class="fixed top-0 left-0 w-full h-full bg-black/95 z-[99998] flex-col items-center justify-center p-4"
+    style="display: none;">
+    <div
+      class="bg-kdark text-white font-show px-6 py-2 rounded-full mb-3 border-4 border-slate-600 shadow-xl shrink-0 z-10 pointer-events-none select-none">
+      🔎 SCROLL TO ZOOM • DRAG TO PAN • CLICK BACKGROUND TO CLOSE</div>
+    <div id="zoom-viewport"
+      class="w-full h-full max-h-[85vh] max-w-5xl relative overflow-hidden rounded-xl z-10 flex items-center justify-center"
+      style="cursor:grab;">
+      <img id="zoomed-image" class="zoom-image" draggable="false">
+    </div>
+  </div>
+
+  <div id="level-intro-modal"
+    class="fixed top-0 left-0 w-full h-full bg-kdark/95 z-[8000] flex-col items-center justify-center p-4 backdrop-blur-sm"
+    style="display: none;">
+    <div class="card border-8 border-kyellow bg-white w-full max-w-4xl anim-pop relative" style="margin: 0;">
+      <div class="p-5 md:p-8 text-center flex flex-col gap-3">
+        <div id="lim-emoji" class="text-5xl md:text-6xl leading-none">🎮</div>
+        <h2 id="lim-title"
+          class="font-show text-[clamp(1.6rem,3.5vh,2.8rem)] text-kblue uppercase tracking-tight leading-none"></h2>
+        <div id="lim-desc"
+          class="bg-kdark text-kyellow font-bold px-5 py-2 rounded-full inline-block text-sm md:text-base uppercase tracking-wide self-center">
+        </div>
+        <div
+          class="bg-slate-100 border-4 border-slate-300 rounded-2xl p-4 md:p-5 text-left flex-1 min-h-0 overflow-y-auto scrollable-content">
+          <p class="text-xs md:text-sm font-bold text-slate-500 uppercase tracking-widest mb-2">⏱️ TIME LIMIT: <span
+              id="lim-time" class="text-kred font-bold"></span></p>
+          <div id="lim-rules" class="space-y-2"></div>
+        </div>
+        <button id="lim-btn"
+          class="btn-3d bg-kgreen border-green-800 text-white text-[clamp(1.1rem,2.5vh,1.6rem)] py-3 w-full hover:brightness-110">HANDA
+          NA! LET'S GO!</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screen-start" class="screen active items-center justify-center p-4">
+    <div
+      class="card p-5 md:p-8 text-center anim-pop bg-white border-kblue z-20 w-full max-w-xl max-h-[95dvh] overflow-y-auto">
+      <div class="text-6xl md:text-7xl mb-2 drop-shadow-lg">🎙️🚨</div>
+      <h1 class="font-show text-[clamp(2.2rem,6vh,4.5rem)] text-kblue leading-none mb-1 tracking-tight text-glow">TRUTH
+        TRACKER</h1>
+      <div
+        class="bg-kyellow text-kdark font-show text-[clamp(1rem,2.5vh,1.8rem)] px-5 py-2 rounded-full inline-block mx-auto transform -rotate-2 border-4 border-kdark shadow-md">
+        LIVE NEWSROOM</div>
+      <p class="mt-4 text-[clamp(0.95rem,2vh,1.3rem)] text-slate-700 font-bold leading-snug">May kumakalat na FAKE
+        NEWS!<br>Kayo ang bahala mag-fact check.</p>
+      <div class="mt-4 mb-4">
+        <input type="text" id="team-name-input"
+          class="w-full text-center text-[clamp(1.3rem,3.5vh,2.2rem)] font-bold bg-slate-100 border-4 border-kdark rounded-2xl p-3 text-kdark focus:outline-none focus:border-kblue focus:bg-white uppercase shadow-inner"
+          placeholder="PANGALAN NG TEAM?" maxlength="15" autocomplete="off"
+          onkeydown="if(event.key==='Enter')startGame()">
+      </div>
+      <button onclick="startGame()"
+        class="btn-3d bg-kgreen border-green-800 text-white text-[clamp(1.1rem,2.5vh,1.8rem)] py-3 w-full hover:brightness-110">GAME
+        NA!</button>
+    </div>
+  </div>
+
+  <div id="screen-intro" class="screen items-center justify-center p-4">
+    <div class="card p-5 md:p-8 text-center anim-pop border-kyellow z-20 w-full max-w-xl max-h-[95dvh] overflow-y-auto">
+      <h2 class="font-show text-[clamp(1.8rem,4.5vh,3rem)] text-kyellow sticker-text mb-3 transform -rotate-1">MISSION
+        BRIEFING</h2>
+      <div
+        class="text-[clamp(0.95rem,2vh,1.3rem)] text-kdark font-bold space-y-3 text-left bg-slate-100 p-4 rounded-2xl border-4 border-slate-300 shadow-inner">
+        <p class="text-center text-[clamp(1.1rem,2.5vh,1.6rem)]">Pasok, <span id="intro-team-name"
+            class="text-kblue font-show uppercase"></span>!</p>
+        <p>📌 8 Levels ito. Puro totoong posts at totoong chismis.</p>
+        <p>📌 Golden Rule: <span class="bg-kred text-white px-2 py-1 rounded">VERIFY BEFORE YOU ACT!</span></p>
+        <p class="text-center text-kblue mt-2 border-t-2 border-slate-300 pt-3">Bawal solo flight! Pag-usapan bilang
+          grupo.</p>
+      </div>
+      <button onclick="startLevel(1)"
+        class="btn-3d bg-kblue border-blue-900 text-white text-[clamp(1.1rem,2.5vh,1.8rem)] py-3 w-full mt-5 hover:brightness-110">START
+        THE CLOCK!</button>
+    </div>
+  </div>
+
+  <div id="screen-game" class="screen flex-col">
+    <header
+      class="w-full bg-kdark text-white border-b-4 border-kyellow px-3 py-3 flex items-center justify-between shadow-lg z-20 shrink-0">
+      <div class="flex-1 flex flex-col justify-center min-w-0 pr-2">
+        <h3 id="hud-team" class="font-show text-[clamp(0.9rem,2.2vh,1.3rem)] text-kyellow truncate">TEAM</h3>
+        <div class="flex items-center gap-2">
+          <span id="hud-xp-txt" class="font-bold text-[clamp(0.9rem,2.2vh,1.2rem)] text-white whitespace-nowrap">0
+            XP</span>
+          <div class="xp-bar-wrap flex-1 max-w-[180px]">
+            <div id="hud-xp-bar" class="xp-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+      <div
+        class="flex flex-col items-center bg-white px-5 py-2 rounded-xl border-4 border-kblue transform rotate-1 shrink-0">
+        <div id="hud-timer" class="font-show text-[clamp(1.8rem,4vh,2.8rem)] text-kred leading-none">00:00</div>
+      </div>
+      <div class="flex-1 flex flex-col items-end pl-2">
+        <div class="bg-slate-800 border-2 border-slate-600 rounded-lg px-3 py-2 text-center flex items-center gap-2">
+          <span class="text-[clamp(0.75rem,1.6vh,0.9rem)] text-slate-300 font-bold uppercase">Streak</span>
+          <span id="hud-streak" class="font-show text-[clamp(1.4rem,2.8vh,2rem)] text-kgreen">0</span>
+        </div>
+      </div>
+    </header>
+    <main id="level-container"
+      class="flex-1 min-h-0 w-full max-w-7xl mx-auto flex flex-col items-center justify-start md:justify-center p-2 md:p-3 relative z-10 overflow-hidden">
+    </main>
+  </div>
+
+  <div id="feedback-overlay"
+    class="fixed top-0 left-0 w-full h-full bg-slate-900/90 z-[50000] flex-col items-center justify-center p-4 backdrop-blur-sm pointer-events-none"
+    style="display: none;">
+    <div id="feedback-box"
+      class="card p-6 md:p-10 text-center border-8 bg-white flex flex-col w-full max-w-2xl relative pointer-events-auto"
+      style="margin: 0;">
+      <h1 id="feedback-title"
+        class="font-show text-[clamp(2.5rem,7vh,4.5rem)] uppercase tracking-tight mb-2 sticker-text transform -rotate-2 shrink-0 stamp-mark">
+      </h1>
+      <div class="scrollable-content flex-1 py-2">
+        <p id="feedback-msg" class="text-[clamp(1.2rem,2.8vh,1.8rem)] text-slate-700 font-bold leading-snug"></p>
+      </div>
+      <div id="feedback-xp"
+        class="font-show text-[clamp(1.8rem,4.5vh,3rem)] text-kyellow hidden bg-slate-900 px-6 py-2 rounded-2xl border-4 border-kyellow mt-3 shrink-0 shadow-lg inline-block mx-auto transform rotate-1">
+      </div>
+      <button id="feedback-continue-btn"
+        class="hidden btn-3d bg-kred border-red-900 text-white text-[clamp(1.1rem,2.5vh,1.6rem)] py-3 w-full mt-4 shrink-0 hover:brightness-110">
+        NAINTINDIHAN KO NA — CONTINUE
+      </button>
+    </div>
+  </div>
+
+  <div id="transition-overlay"
+    class="fixed top-0 left-0 w-full h-full bg-kblue/95 z-[50000] flex-col items-center justify-center p-4 pointer-events-none"
+    style="display: none;">
+    <div class="bg-rays"></div>
+    <div
+      class="card p-6 md:p-8 border-8 border-kyellow bg-white anim-pop text-center max-h-[92dvh] overflow-y-auto w-full max-w-2xl relative pointer-events-auto z-20"
+      style="margin: 0;">
+      <h1
+        class="font-show text-[clamp(2.2rem,5.5vh,4rem)] text-kblue uppercase tracking-tight sticker-text transform -rotate-2">
+        LEVEL UP!</h1>
+      <h2 id="trans-next" class="text-[clamp(1.1rem,3vh,1.8rem)] text-slate-700 font-bold mt-1 mb-4"></h2>
+      <div class="bg-yellow-100 border-4 border-kyellow p-3 rounded-2xl mb-5 transform rotate-1">
+        <p class="text-kyellow font-bold text-xs uppercase bg-white inline-block px-3 rounded-full mb-1">Paalala sa
+          Grupo:</p>
+        <p class="text-[clamp(1rem,2.2vh,1.4rem)] text-slate-800 font-bold leading-snug">Pag-usapan muna ang sagot bago
+          pumindot!</p>
+      </div>
+      <button id="trans-btn"
+        class="btn-3d bg-kgreen border-green-800 text-white text-[clamp(1.1rem,2.5vh,1.8rem)] py-3 w-full hover:brightness-110">NEXT
+        LEVEL NA!</button>
+    </div>
+  </div>
+
+  <div id="screen-end" class="screen items-center justify-center p-3 md:p-4">
+    <!-- Two-column layout on md+, single column on mobile -->
+    <div class="w-full max-w-5xl h-full max-h-[96dvh] flex flex-col md:flex-row gap-3 md:gap-4 items-stretch z-20">
+
+      <!-- LEFT: Personal Score Card -->
+      <div
+        class="card p-4 md:p-6 text-center anim-pop border-8 border-kyellow bg-white flex flex-col md:w-[340px] shrink-0 overflow-y-auto">
+        <div class="text-4xl md:text-5xl mb-1 drop-shadow-md">🏆</div>
+        <h1
+          class="font-show text-[clamp(1.4rem,3.5vh,2.2rem)] text-kyellow sticker-text uppercase tracking-tight mb-1 transform -rotate-1">
+          BROADCAST<br>COMPLETE!</h1>
+        <h2 id="end-team" class="font-show text-[clamp(1rem,2.2vh,1.4rem)] text-kblue uppercase mb-3 break-words"></h2>
+        <div class="bg-slate-900 border-4 border-kdark rounded-2xl py-3 mb-3 shadow-inner text-white">
+          <p class="text-[clamp(0.7rem,1.6vh,0.95rem)] font-bold uppercase text-slate-400">FINAL SCORE</p>
+          <div id="end-xp" class="font-show text-[clamp(1.8rem,4.5vh,3.2rem)] text-kyellow leading-none mt-1 text-glow">
+            0 XP</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mb-3 text-left">
+          <div class="bg-blue-50 p-2 md:p-3 rounded-xl border-4 border-blue-200">
+            <p class="text-[10px] md:text-xs text-kblue font-bold uppercase">RANK</p>
+            <div id="end-badge" class="font-show text-[clamp(0.75rem,1.6vh,1.1rem)] mt-1 text-kdark leading-tight">
+            </div>
+          </div>
+          <div class="bg-green-50 p-2 md:p-3 rounded-xl border-4 border-green-200">
+            <p class="text-[10px] md:text-xs text-kgreen font-bold uppercase">FACT-CHECKS</p>
+            <div id="end-verify" class="font-show text-[clamp(0.75rem,1.6vh,1.1rem)] mt-1 text-kdark"></div>
+          </div>
+        </div>
+        <div class="bg-white/80 p-2 md:p-3 rounded-xl border-2 border-slate-200 mb-3 text-left w-full shadow-inner">
+          <p class="text-[10px] font-bold text-slate-400 mb-2 uppercase text-center tracking-widest">RANKING TIERS</p>
+          <div
+            class="flex justify-between text-[10px] md:text-xs font-bold text-slate-500 border-b border-slate-100 pb-1">
+            <span>Rookie Reader</span><span>0–1,499 XP</span>
+          </div>
+          <div
+            class="flex justify-between text-[10px] md:text-xs font-bold text-blue-500 border-b border-slate-100 pb-1 pt-1">
+            <span>Careful Scroller</span><span>1,500–3,499 XP</span>
+          </div>
+          <div
+            class="flex justify-between text-[10px] md:text-xs font-bold text-green-500 border-b border-slate-100 pb-1 pt-1">
+            <span>Truth Tracker</span><span>3,500–4,999 XP</span>
+          </div>
+          <div class="flex justify-between text-[10px] md:text-xs font-bold text-orange-500 pt-1"><span>Master Fact
+              Checker</span><span>5,000+ XP</span></div>
+        </div>
+        <div class="flex flex-col gap-2 mt-auto">
+          <button onclick="resetGame()"
+            class="btn-3d bg-kblue border-blue-900 text-white text-[clamp(1rem,2.2vh,1.4rem)] py-3 w-full hover:brightness-110">PLAY
+            AGAIN 🔄</button>
+          <button onclick="clearLeaderboard()"
+            class="btn-3d bg-slate-700 border-slate-900 text-slate-300 text-[clamp(0.7rem,1.5vh,0.9rem)] py-2 w-full hover:brightness-110">🗑️
+            CLEAR LEADERBOARD</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Leaderboard -->
+      <div class="card flex-1 flex flex-col border-8 border-kblue bg-kdark overflow-hidden anim-pop min-h-0">
+        <!-- Header -->
+        <div class="bg-kblue px-5 py-3 shrink-0 flex items-center justify-between border-b-4 border-blue-900">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl md:text-3xl">📋</span>
+            <h2
+              class="font-show text-[clamp(1.2rem,3vh,1.8rem)] text-white uppercase tracking-tight sticker-text transform -rotate-1">
+              LEADERBOARD</h2>
+          </div>
+          <div class="bg-kdark px-3 py-1 rounded-full border-2 border-slate-600">
+            <span id="lb-total-teams" class="font-show text-kyellow text-sm md:text-base">0 teams</span>
+          </div>
+        </div>
+        <!-- Column headers -->
+        <div class="grid lb-grid px-4 py-2 bg-slate-800 border-b-2 border-slate-600 shrink-0">
+          <span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">#</span>
+          <span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest">TEAM</span>
+          <span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest text-right">XP</span>
+          <span class="text-[10px] md:text-xs font-bold text-slate-400 uppercase tracking-widest text-right">RANK</span>
+        </div>
+        <!-- Rows -->
+        <div id="lb-rows" class="flex-1 overflow-y-auto scrollable-content min-h-0">
+          <!-- Populated by JS -->
+        </div>
+        <!-- Empty state -->
+        <div id="lb-empty" class="hidden flex-1 flex flex-col items-center justify-center text-center p-8">
+          <div class="text-5xl mb-3">🎮</div>
+          <p class="font-show text-slate-500 text-lg uppercase">No teams yet!</p>
+          <p class="text-slate-600 text-sm mt-1 font-bold">Be the first to finish.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="dev-toolbar"
+    class="bg-kdark/80 backdrop-blur-sm border-2 border-slate-500 rounded-xl p-2 flex items-center gap-2 opacity-30 hover:opacity-100 transition-opacity">
+    <button onclick="toggleDevToolbar()" id="dev-collapse-btn"
+      class="bg-slate-700 hover:bg-slate-500 text-white w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors text-sm"
+      title="Minimize toolbar">▼</button>
+    <div id="dev-toolbar-buttons" class="flex items-center gap-2">
+      <button onclick="devPrev()"
+        class="bg-slate-700 hover:bg-kblue text-white w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors">⏪</button>
+      <button onclick="resetGame()"
+        class="bg-slate-700 hover:bg-kred text-white w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors">🔄</button>
+      <button onclick="devNext()"
+        class="bg-slate-700 hover:bg-kgreen text-white w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors">⏩</button>
+      <button onclick="toggleMute()" id="mute-btn" title="Silence audio for presentation"
+        class="bg-slate-700 hover:bg-kpink text-white w-8 h-8 rounded-lg font-bold flex items-center justify-center transition-colors text-sm">🔊</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+
+</html>

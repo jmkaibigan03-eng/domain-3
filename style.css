@@ -1,0 +1,502 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* THE FIX: Use 100% instead of 100vw/100dvh so it respects the dev tool preview window */
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  background-color: #0055FF;
+  color: #111827;
+  font-family: 'Fredoka', sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Screens ── */
+.screen {
+  display: none;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  align-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ── Background ── */
+.bg-rays {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: repeating-conic-gradient(from 0deg, #3b82f6 0deg 15deg, #2563eb 15deg 30deg);
+  animation: spin 60s linear infinite;
+  z-index: 1;
+  opacity: 0.8;
+}
+
+@keyframes spin {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.floating-bg {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.f1 {
+  top: 10%;
+  left: 10%;
+  font-size: 5rem;
+  animation: float 6s ease-in-out infinite;
+}
+
+.f2 {
+  top: 20%;
+  right: 15%;
+  font-size: 6rem;
+  animation: float 8s ease-in-out infinite reverse;
+}
+
+.f3 {
+  bottom: 15%;
+  left: 20%;
+  font-size: 4.5rem;
+  animation: float 7s ease-in-out infinite 1s;
+}
+
+.f4 {
+  bottom: 10%;
+  right: 10%;
+  font-size: 7rem;
+  animation: float 9s ease-in-out infinite 2s;
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* ── Buttons ── */
+.btn-3d {
+  border-bottom-width: 6px;
+  border-right-width: 4px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-radius: 1rem;
+  font-weight: 700;
+  transition: all 0.1s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  text-transform: uppercase;
+  font-family: 'Paytone One', sans-serif;
+  letter-spacing: 1px;
+  text-shadow: 1px 1px 0px rgba(0, 0, 0, 0.2);
+}
+
+.btn-3d:active {
+  transform: translateY(4px) translateX(2px);
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.btn-3d:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ── Typography ── */
+.text-glow {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 255, 255, 0.6);
+}
+
+.sticker-text {
+  text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  color: white;
+}
+
+/* ── Animations ── */
+@keyframes popIn {
+  0% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.05);
+  }
+
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes shake {
+
+  0%,
+  100% {
+    transform: translateX(0)
+  }
+
+  20% {
+    transform: translateX(-10px)
+  }
+
+  40% {
+    transform: translateX(10px)
+  }
+
+  60% {
+    transform: translateX(-8px)
+  }
+
+  80% {
+    transform: translateX(8px)
+  }
+}
+
+@keyframes floatUpXP {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-150px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  100% {
+    transform: translateY(110vh) rotate(720deg);
+  }
+}
+
+@keyframes stampPound {
+  from {
+    opacity: 0;
+    transform: scale(2.2) rotate(-15deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-5deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-5deg);
+  }
+}
+
+.anim-pop {
+  animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  /* THE FIX: Forces the pop animation to scale directly from its own center */
+  transform-origin: center center !important;
+}
+
+.anim-shake {
+  animation: shake 0.5s;
+}
+
+.anim-shake-heavy {
+  animation: shake 0.4s cubic-bezier(.36, .07, .19, .97) both;
+}
+
+.stamp-mark {
+  opacity: 0;
+  animation: stampPound 0.28s 0.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+  display: inline-block;
+}
+
+/* ── XP floater & bar ── */
+.floating-xp {
+  position: absolute;
+  font-family: 'Paytone One', sans-serif;
+  font-size: clamp(1.5rem, 4vh, 3rem);
+  text-shadow: 4px 4px 0 #000;
+  pointer-events: none;
+  z-index: 100;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  animation: floatUpXP 1.2s ease-out forwards;
+}
+
+.xp-bar-wrap {
+  width: 100%;
+  height: 22px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 3px solid #FFF;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FFCC00, #FF6600);
+  width: 0%;
+  transition: width 0.6s ease-out;
+}
+
+/* ── Cards ── */
+.card {
+  background: white;
+  border: 6px solid #111827;
+  border-radius: 1.5rem;
+  box-shadow: 6px 8px 0 rgba(0, 0, 0, 0.2);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.newspaper {
+  background-color: #FDFBF7;
+  border: 4px solid #111827;
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05), 6px 8px 0 rgba(0, 0, 0, 0.2);
+}
+
+/* ── Scrollable inner content ── */
+.scrollable-content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+.scrollable-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+  background-color: #CBD5E1;
+  border-radius: 10px;
+}
+
+/* ── Dev toolbar ── */
+#dev-toolbar {
+  position: fixed;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  z-index: 2147483647;
+  isolation: isolate;
+}
+
+/* ── Game screen ── */
+#screen-game {
+  display: none;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+#screen-game.active {
+  display: flex;
+}
+
+#level-container {
+  height: 100%;
+}
+
+/* ── Emoji scale-down on very small screens only ── */
+@media (max-width: 400px) {
+  .f1 {
+    font-size: 2rem;
+  }
+
+  .f2 {
+    font-size: 2.5rem;
+  }
+
+  .f3 {
+    font-size: 1.8rem;
+  }
+
+  .f4 {
+    font-size: 2.8rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   LEADERBOARD
+   ════════════════════════════════════════════════════ */
+
+/* 4-column grid: rank | team | xp | badge */
+.lb-grid,
+.lb-row {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 2.5rem minmax(5.5rem, auto);
+  align-items: center;
+  gap: 0 0.3rem;
+}
+
+@media (min-width: 640px) {
+  .lb-grid,
+  .lb-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 3.5rem minmax(7rem, 9rem);
+    gap: 0 0.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .lb-grid,
+  .lb-row {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 4.5rem 9rem;
+    gap: 0 0.75rem;
+  }
+}
+
+/* Individual leaderboard row */
+.lb-row {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 2px solid #1e2a3a;
+  transition: background 0.15s;
+}
+
+@media (min-width: 640px) {
+  .lb-row {
+    padding: 0.55rem 1rem;
+  }
+}
+
+/* Ensure all grid children clip overflow */
+.lb-grid > *,
+.lb-row > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lb-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* Gold / Silver / Bronze top-3 row tinting */
+.lb-row-1 {
+  background: linear-gradient(90deg, rgba(255, 204, 0, 0.18) 0%, transparent 100%);
+}
+
+.lb-row-2 {
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.18) 0%, transparent 100%);
+}
+
+.lb-row-3 {
+  background: linear-gradient(90deg, rgba(205, 127, 50, 0.18) 0%, transparent 100%);
+}
+
+/* Highlight for the current team that just finished */
+.lb-row-current {
+  border-left: 4px solid #FFCC00;
+  background: linear-gradient(90deg, rgba(255, 204, 0, 0.22) 0%, transparent 100%) !important;
+}
+
+/* Rank medal badges */
+.lb-medal {
+  font-family: 'Paytone One', sans-serif;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: 3px solid;
+  flex-shrink: 0;
+}
+
+/* Entrance animation for rows staggered */
+@keyframes lbRowIn {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.lb-row {
+  animation: lbRowIn 0.35s both;
+}
+
+/* ══════════════════════════════════════════════════════
+   ZOOM IMAGE — pan/zoom support
+   ══════════════════════════════════════════════════════ */
+.zoom-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transform-origin: 0 0;
+  transition: none;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+#zoom-viewport {
+  touch-action: none;
+}
+
+/* ══════════════════════════════════════════════════════
+   DEV TOOLBAR — collapse transition
+   ══════════════════════════════════════════════════════ */
+#dev-toolbar-buttons {
+  overflow: hidden;
+  max-width: 300px;
+  opacity: 1;
+  transition: max-width 0.3s ease, opacity 0.2s ease;
+}
+
+#dev-toolbar-buttons.collapsed {
+  max-width: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════════
+   LEVEL INTRO MODAL — flex fill for rules container
+   ══════════════════════════════════════════════════════ */
+#level-intro-modal .card>.p-5,
+#level-intro-modal .card>div:first-child {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+  overflow: hidden;
+}
