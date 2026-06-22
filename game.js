@@ -1026,4 +1026,4 @@ function toggleDevToolbar() {
   const isCollapsed = btns.classList.toggle("collapsed");
   collapseBtn.innerText = isCollapsed ? "▶" : "▼";
   collapseBtn.title = isCollapsed ? "Expand toolbar" : "Minimize toolbar";
-}
+} 

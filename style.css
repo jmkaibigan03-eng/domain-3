@@ -500,3 +500,56 @@ body {
   max-height: 90dvh;
   overflow: hidden;
 }
+
+
+
+@media (max-width: 768px) {
+  /* Dev tools handling sa upper left corner nang walang harang */
+  #dev-toolbar {
+    top: 6px !important;
+    left: 6px !important;
+    right: auto !important;
+    bottom: auto !important;
+    transform: scale(0.8);
+    transform-origin: top left;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Pinuwersa ang leaderboard container na maging compact */
+  #leaderboard-screen .max-w-2xl {
+    max-height: 82vh !important;
+    padding: 12px !important;
+    margin-top: 24px !important;
+  }
+
+  /* Pinipilit ang listahan na mag-kasya sa natitirang vertical space */
+  #lb-list {
+    max-height: 45vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    overflow: hidden !important; 
+  }
+
+  /* Ginagawang ultra-compact ang bawat hanay ng player */
+  #lb-list > div {
+    padding: 4px 8px !important;
+    margin-bottom: 0 !important;
+    height: auto !important;
+  }
+
+  /* Binabawasan ang laki ng mga avatar at text sa mobile leaderboard */
+  #lb-list img, 
+  #lb-list .w-10.h-10 {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  #lb-list .font-show {
+    font-size: 0.9rem !important;
+  }
+
+  #lb-list .text-\[clamp\(0\.85rem\,1\.8vh\,1\.1rem\)\] {
+    font-size: 0.8rem !important;
+  }
+}
